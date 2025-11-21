@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Reservas de Hotel - Flask + JSON</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">🏨 Gestión de Reservas de Hotel</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Formulario (crear / editar) -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header {{ 'bg-warning' if reserva_editar else 'bg-primary' }} text-white">
+            <h5 class="mb-0">
+                {{ 'Editar reserva' if reserva_editar else 'Nueva reserva' }}
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" class="row g-3" id="formReserva">
+                <!-- Campo oculto para saber si es edición -->
+                <input type="hidden" name="indice" value="{{ indice_editar }}">
+
+                <div class="col-md-4">
+                    <label for="huesped" class="form-label">Nombre del Huésped</label>
+                    <input
+                        type="text"
+                        id="huesped"
+                        name="huesped"
+                        class="form-control"
+                        placeholder="Ingrese nombre del huésped"
+                        value="{{ reserva_editar.huesped if reserva_editar else '' }}"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-4">
+                    <label for="noches" class="form-label">Noches</label>
+                    <input
+                        type="number"
+                        id="noches"
+                        name="noches"
+                        class="form-control"
+                        placeholder="Número de noches"
+                        min="1"
+                        value="{{ reserva_editar.noches if reserva_editar else '' }}"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-4">
+                    <label for="tarifa" class="form-label">Tarifa por Noche ($)</label>
+                    <input
+                        type="number"
+                        id="tarifa"
+                        name="tarifa"
+                        class="form-control"
+                        placeholder="Precio por noche"
+                        min="0.01"
+                        step="0.01"
+                        value="{{ reserva_editar.tarifa if reserva_editar else '' }}"
+                        required
+                    >
+                </div>
+
+                <!-- CÁLCULO AUTOMÁTICO EN TIEMPO REAL -->
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <strong>Total a pagar: $<span id="totalCalculado">0.00</span></strong>
+                    </div>
+                </div>
+
+                <div class="col-12 d-flex justify-content-between">
+                    {% if reserva_editar %}
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            Cancelar edición
+                        </a>
+                        <button type="submit" class="btn btn-warning px-4">
+                            Guardar cambios
+                        </button>
+                    {% else %}
+                        <span></span>
+                        <button type="submit" class="btn btn-success px-4">
+                            Guardar Reserva
+                        </button>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de registros -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Reservas Registradas</h5>
+            <div>
+                <!-- BOTÓN CORREGIDO - SOLO ORDEN DESCENDENTE -->
+                <a href="{{ url_for('ordenar') }}" class="btn btn-sm btn-warning fw-bold">
+                    🔄 Reordenar por Mayor Total
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if reservas and reservas|length > 0 %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Huésped</th>
+                                <th>Noches</th>
+                                <th>Tarifa/Noche</th>
+                                <th>Total a Pagar</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in reservas %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ r.huesped }}</td>
+                                <td>{{ r.noches }}</td>
+                                <td>${{ "%.2f"|format(r.tarifa|float) }}</td>
+                                <td><strong>${{ "%.2f"|format(r.total|float) }}</strong></td>
+                                <td class="text-center">
+                                    <a href="{{ url_for('index', edit=loop.index0) }}"
+                                       class="btn btn-sm btn-primary me-1">
+                                        Editar
+                                    </a>
+                                    <form method="POST"
+                                          action="{{ url_for('eliminar', indice=loop.index0) }}"
+                                          style="display:inline-block"
+                                          onsubmit="return confirm('¿Estás seguro que deseas eliminar esta reserva?');">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            Eliminar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No hay reservas registradas aún.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<footer class="bg-primary text-white text-center py-3 mt-5">
+    <small>Proyecto Flask - Gestión de Reservas de Hotel - Estructura de Datos</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- ARCHIVOS JS -->
+<script src="{{ url_for('static', filename='validaciones.js') }}"></script>
+<script src="{{ url_for('static', filename='calculos.js') }}"></script>
+</body>
+</html>

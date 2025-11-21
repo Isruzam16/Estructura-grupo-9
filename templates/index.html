@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Web de Nexzer.</title>
+</head>
+<body>
+
+<h2>Registro de personas.</h2>
+<form method="POST">
+
+<label>Nombre: </label>
+    <input type="text" name="nombre">
+<br>
+<br>
+<label>Edad: </label>
+<input type="number" name="edad">
+<br>
+<br>
+<button type="submit">Guardar.</button>
+</form>
+
+<hr>
+{% if per %}
+<p>Bienvenido, {{ per.nombre }}, tienes {{ per.edad }} años.</p>
+{% else %}
+<p>Por favor, completa el formulario.</p>
+{% endif %}
+
+</body>
+</html>

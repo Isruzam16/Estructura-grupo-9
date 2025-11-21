@@ -1,0 +1,6 @@
+> realizar cálculo mediante js enlazado con html
+
+> validación en apartado backend (frontend)
+
+> botón de ordenar (tercer punto)
+
